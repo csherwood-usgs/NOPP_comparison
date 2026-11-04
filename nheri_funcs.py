@@ -170,13 +170,12 @@ def gauge_label(filename):
 def read_gauge_table(filename):
     """
     Read the summary table (Helene-wavegages-prelim_table_edited_CRS.csv), keeping RAPID
-    wave gages, indexed by 'Label' (e.g., 'WG-1'). 'Long' in the table is degrees W
-    (positive), so a signed column 'lon' = -Long is added.
+    wave gages, indexed by 'Label' (e.g., 'WG-1'). 'Lat' (deg N) and 'Long' (deg E,
+    negative west) are used as given.
     """
     df = pd.read_csv(filename)
     df = df[df['Sensor type'].str.startswith('RAPID', na=False)].copy()
     df['Label'] = df['Label'].str.strip()
-    df['lon'] = -df['Long'].astype(float)
     return df.set_index('Label')
 
 
@@ -226,7 +225,7 @@ def process_gauge(data_file, gauge_table, p_atm, dt=0.25, max_gap=1.0, center=Tr
         out['depth_m'], out['eta_navd88_m'] = water_level(out['p_water_dbar'], z, rho, g, dry_thresh)
 
     meta = {'gauge': label, 'location': info['Location Label'],
-            'lat': info['Lat'], 'lon': info['lon'],
+            'lat': info['Lat'], 'lon': info['Long'],
             'sensor_elevation_navd88_m': z if np.isfinite(z) else 'not available (p_water_dbar is dbar above sensor)',
             'source_file': os.path.basename(data_file),
             'sample_interval_s': dt, 'rho_kg_m3': rho, 'g_m_s2': g, 'dry_thresh_dbar': dry_thresh,
